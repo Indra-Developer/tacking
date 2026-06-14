@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Zigzex Premium Admin Dashboard</title>
+
+  <meta name="theme-color" content="#020617" />
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Tailwind CSS only -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          boxShadow: {
+            premium: "0 24px 80px rgba(2, 6, 23, 0.55)",
+            glow: "0 0 40px rgba(14, 165, 233, 0.35)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body class="min-h-[100dvh] bg-slate-950 text-white antialiased">
+
+  <main class="flex min-h-[100dvh]">
+
+    <!-- Sidebar -->
+    <aside class="fixed bottom-0 left-0 right-0 z-[2000] border-t border-white/10 bg-slate-950/95 px-2 py-2 shadow-premium backdrop-blur-2xl lg:static lg:flex lg:w-72 lg:shrink-0 lg:flex-col lg:border-r lg:border-t-0 lg:p-5">
+      
+      <div class="hidden lg:block">
+        <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium">
+          <div class="flex items-center gap-3">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan-400/10 text-3xl shadow-glow">🚌</div>
+            <div>
+              <h1 class="text-xl font-black tracking-wide">ZIGZEX</h1>
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Admin Portal</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="mt-0 grid grid-cols-6 gap-1 lg:mt-6 lg:flex lg:flex-1 lg:flex-col lg:gap-2">
+        <button id="tab-dashboard" data-tab="dashboard" class="nav-btn rounded-2xl bg-cyan-400/15 px-2 py-3 text-center text-[11px] font-black text-cyan-300 transition lg:px-4 lg:text-left lg:text-sm">
+          📊 <span class="hidden sm:inline">Dashboard</span>
+        </button>
+
+        <button id="tab-map" data-tab="map" class="nav-btn rounded-2xl px-2 py-3 text-center text-[11px] font-black text-slate-400 transition hover:bg-white/10 hover:text-white lg:px-4 lg:text-left lg:text-sm">
+          🗺️ <span class="hidden sm:inline">Map</span>
+        </button>
+
+        <button id="tab-manage" data-tab="manage" class="nav-btn rounded-2xl px-2 py-3 text-center text-[11px] font-black text-slate-400 transition hover:bg-white/10 hover:text-white lg:px-4 lg:text-left lg:text-sm">
+          🚍 <span class="hidden sm:inline">Buses</span>
+        </button>
+
+        <button id="tab-drivers" data-tab="drivers" class="nav-btn rounded-2xl px-2 py-3 text-center text-[11px] font-black text-slate-400 transition hover:bg-white/10 hover:text-white lg:px-4 lg:text-left lg:text-sm">
+          👨‍✈️ <span class="hidden sm:inline">Drivers</span>
+        </button>
+
+        <button id="tab-routes" data-tab="routes" class="nav-btn rounded-2xl px-2 py-3 text-center text-[11px] font-black text-slate-400 transition hover:bg-white/10 hover:text-white lg:px-4 lg:text-left lg:text-sm">
+          🛣️ <span class="hidden sm:inline">Routes</span>
+        </button>
+
+        <button id="tab-notifications" data-tab="notifications" class="nav-btn rounded-2xl px-2 py-3 text-center text-[11px] font-black text-slate-400 transition hover:bg-white/10 hover:text-white lg:px-4 lg:text-left lg:text-sm">
+          🔔 <span class="hidden sm:inline">Alerts</span>
+        </button>
+      </nav>
+
+      <button id="logoutBtn" class="mt-6 hidden w-full rounded-2xl border border-red-400/20 bg-red-500/10 px-4 py-4 text-sm font-black text-red-300 transition hover:bg-red-500/20 active:scale-[0.98] lg:block">
+        🚪 Logout
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="flex-1 pb-28 lg:pb-0">
+
+      <!-- Header -->
+      <header class="sticky top-0 z-[1500] border-b border-white/10 bg-slate-950/80 px-4 py-4 backdrop-blur-2xl lg:px-8">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p class="text-xs font-black uppercase tracking-[0.25em] text-cyan-300">Fleet Command Center</p>
+            <h2 id="pageTitle" class="mt-1 text-2xl font-black tracking-tight lg:text-3xl">Dashboard Overview</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="adminEmailDisplay" class="rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-xs font-black text-slate-300">
+              Loading...
+            </div>
+
+            <button id="mobileLogoutBtn" class="rounded-full border border-red-400/20 bg-red-500/10 px-4 py-2 text-xs font-black text-red-300 lg:hidden">
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="p-4 lg:p-8">
+
+        <!-- Dashboard -->
+        <section id="section-dashboard" class="admin-section">
+          <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl">
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Total Buses</p>
+              <h3 id="statTotal" class="mt-3 text-4xl font-black text-cyan-300">0</h3>
+              <p class="mt-2 text-sm text-slate-400">Registered fleet count</p>
+            </div>
+
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl">
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Moving</p>
+              <h3 id="statMoving" class="mt-3 text-4xl font-black text-emerald-300">0</h3>
+              <p class="mt-2 text-sm text-slate-400">Currently live tracking</p>
+            </div>
+
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl">
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Stopped</p>
+              <h3 id="statStopped" class="mt-3 text-4xl font-black text-red-300">0</h3>
+              <p class="mt-2 text-sm text-slate-400">Paused or waiting</p>
+            </div>
+
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl">
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Drivers</p>
+              <h3 id="statDrivers" class="mt-3 text-4xl font-black text-blue-300">0</h3>
+              <p class="mt-2 text-sm text-slate-400">Active driver profiles</p>
+            </div>
+          </div>
+
+          <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_0.8fr]">
+            <!-- Add Bus -->
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl lg:p-6">
+              <div class="mb-5">
+                <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Fleet Setup</p>
+                <h3 class="mt-1 text-2xl font-black">Add New Bus</h3>
+                <p class="mt-2 text-sm text-slate-400">Assign driver, route and secure PIN for driver login.</p>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Bus ID</label>
+                  <input id="busIdInput" type="text" placeholder="bus_101" class="form-input" />
+                </div>
+
+                <div>
+                  <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Driver</label>
+                  <select id="driverSelectInput" class="form-input">
+                    <option value="">Loading drivers...</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Route Name</label>
+                  <input id="routeInput" list="routeOptions" type="text" placeholder="Example: Tirupati Main Route" class="form-input" />
+                  <datalist id="routeOptions"></datalist>
+                </div>
+
+                <div>
+                  <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Driver PIN</label>
+                  <input id="busPinInput" type="password" placeholder="Example: 1234" class="form-input" />
+                </div>
+              </div>
+
+              <button id="addBusBtn" class="mt-5 w-full rounded-2xl bg-cyan-400 px-4 py-4 text-base font-black text-slate-950 shadow-glow transition hover:bg-cyan-300 active:scale-[0.98]">
+                ➕ Add Bus to Fleet
+              </button>
+
+              <div id="successMessage" class="mt-4 hidden rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-center text-sm font-bold text-emerald-300">
+                ✅ Bus added successfully.
+              </div>
+            </div>
+
+            <!-- Live Health -->
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl lg:p-6">
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">System Health</p>
+              <h3 class="mt-1 text-2xl font-black">Live Tracking Quality</h3>
+
+              <div class="mt-5 space-y-4">
+                <div>
+                  <div class="mb-2 flex justify-between text-xs font-black text-slate-400">
+                    <span>Fleet Activity</span>
+                    <span id="fleetActivityText">0%</span>
+                  </div>
+                  <div class="h-3 overflow-hidden rounded-full bg-slate-800">
+                    <div id="fleetActivityBar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-700"></div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
+                  <p class="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Latest Status</p>
+                  <p id="latestStatusText" class="mt-2 text-sm font-bold text-slate-300">Waiting for live data...</p>
+                </div>
+
+                <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
+                  <p class="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Admin Tip</p>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                    Draw routes first, then assign the exact same route name while adding buses.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Map -->
+        <section id="section-map" class="admin-section hidden">
+          <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-4 shadow-premium backdrop-blur-2xl lg:p-6">
+            <div class="mb-4 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+              <div>
+                <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Route Builder</p>
+                <h3 class="mt-1 text-2xl font-black">Map & Routes</h3>
+                <p id="routeBuilderInstructions" class="mt-2 hidden text-sm font-bold text-orange-300">
+                  Click on the map to add route points. Type stop name only for bus stops.
+                </p>
+              </div>
+
+              <div class="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
+                <input id="newRouteName" type="text" placeholder="Route name..." class="form-input mb-0 min-w-[220px]" />
+
+                <button id="startRouteBtn" class="rounded-2xl bg-cyan-400 px-4 py-3 text-sm font-black text-slate-950 shadow-glow transition hover:bg-cyan-300 active:scale-[0.98]">
+                  ✏️ Draw
+                </button>
+
+                <button id="saveRouteBtn" class="hidden rounded-2xl bg-emerald-400 px-4 py-3 text-sm font-black text-slate-950 shadow-glow transition hover:bg-emerald-300 active:scale-[0.98]">
+                  💾 Save
+                </button>
+
+                <button id="clearRouteBtn" class="hidden rounded-2xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm font-black text-red-300 transition hover:bg-red-500/20 active:scale-[0.98]">
+                  ✖ Cancel
+                </button>
+              </div>
+            </div>
+
+            <div id="adminMap" class="h-[70dvh] min-h-[460px] overflow-hidden rounded-[1.5rem] border border-white/10 bg-slate-900"></div>
+          </div>
+        </section>
+
+        <!-- Manage Buses -->
+        <section id="section-manage" class="admin-section hidden">
+          <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl lg:p-6">
+            <div class="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Fleet Overview</p>
+                <h3 class="mt-1 text-2xl font-black">Manage Buses</h3>
+                <p class="mt-2 text-sm text-slate-400">Search, reset, stop, edit or delete fleet vehicles.</p>
+              </div>
+
+              <input id="busSearchInput" type="text" placeholder="Search bus, driver or route..." class="form-input mb-0 lg:max-w-sm" />
+            </div>
+
+            <div id="busListContainer" class="grid gap-4">
+              <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm font-bold text-slate-400">Loading buses...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Drivers -->
+        <section id="section-drivers" class="admin-section hidden">
+          <div class="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl lg:p-6">
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Driver HR</p>
+              <h3 class="mt-1 text-2xl font-black">Hire Driver</h3>
+              <p class="mt-2 text-sm text-slate-400">Create driver profile for assigning buses.</p>
+
+              <div class="mt-5">
+                <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Driver Name</label>
+                <input id="hrDriverName" type="text" placeholder="Full name" class="form-input" />
+
+                <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Phone Number</label>
+                <input id="hrDriverPhone" type="text" placeholder="Phone number" class="form-input" />
+
+                <button id="addDriverBtn" class="w-full rounded-2xl bg-cyan-400 px-4 py-4 text-base font-black text-slate-950 shadow-glow transition hover:bg-cyan-300 active:scale-[0.98]">
+                  ➕ Hire Driver
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl lg:p-6">
+              <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Driver List</p>
+              <h3 class="mt-1 text-2xl font-black">Team Members</h3>
+
+              <div id="driverListContainer" class="mt-5 grid gap-4">
+                <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm font-bold text-slate-400">Loading drivers...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Routes -->
+        <section id="section-routes" class="admin-section hidden">
+          <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl lg:p-6">
+            <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Route Management</p>
+            <h3 class="mt-1 text-2xl font-black">Active Routes</h3>
+            <p class="mt-2 text-sm text-slate-400">Routes saved from the map builder and used by active buses.</p>
+
+            <div id="activeRoutesList" class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm font-bold text-slate-400">Loading routes...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section id="section-notifications" class="admin-section hidden">
+          <div class="mx-auto max-w-3xl rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl lg:p-6">
+            <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-300">Communication</p>
+            <h3 class="mt-1 text-2xl font-black">Send System Alert</h3>
+            <p class="mt-2 text-sm text-slate-400">Send alert to all buses or one selected bus.</p>
+
+            <div class="mt-5">
+              <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Target</label>
+              <select id="alertTarget" class="form-input">
+                <option value="ALL">📢 All Buses</option>
+              </select>
+
+              <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Alert Title</label>
+              <input id="alertTitle" type="text" placeholder="Example: Route Delay" class="form-input" />
+
+              <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">Message</label>
+              <input id="alertMessage" type="text" placeholder="Write message..." class="form-input" />
+
+              <div class="grid gap-3 md:grid-cols-2">
+                <button id="sendAlertBtn" class="rounded-2xl bg-orange-400 px-4 py-4 text-base font-black text-slate-950 shadow-glow transition hover:bg-orange-300 active:scale-[0.98]">
+                  📢 Send Alert
+                </button>
+
+                <button id="clearAlertBtn" class="rounded-2xl border border-red-400/20 bg-red-500/10 px-4 py-4 text-base font-black text-red-300 transition hover:bg-red-500/20 active:scale-[0.98]">
+                  🔕 Clear Alert
+                </button>
+              </div>
+
+              <div id="alertSuccess" class="mt-4 hidden rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-center text-sm font-bold text-emerald-300">
+                Success.
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth, database } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { ref, set, onValue, update, remove, push } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+    /* -----------------------------
+       Tailwind class helper for inputs
+    ----------------------------- */
+    document.querySelectorAll(".form-input").forEach((el) => {
+      el.className =
+        el.className +
+        " w-full rounded-2xl border border-white/10 bg-slate-900/90 px-4 py-4 text-sm font-bold text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/10";
+    });
+
+    /* -----------------------------
+       DOM
+    ----------------------------- */
+    const adminEmailDisplay = document.getElementById("adminEmailDisplay");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
+    const pageTitle = document.getElementById("pageTitle");
+
+    const tabs = ["dashboard", "map", "manage", "drivers", "routes", "notifications"];
+
+    const driverSelectInput = document.getElementById("driverSelectInput");
+    const driverListContainer = document.getElementById("driverListContainer");
+    const addDriverBtn = document.getElementById("addDriverBtn");
+
+    const busIdInput = document.getElementById("busIdInput");
+    const routeInput = document.getElementById("routeInput");
+    const busPinInput = document.getElementById("busPinInput");
+    const addBusBtn = document.getElementById("addBusBtn");
+    const successMessage = document.getElementById("successMessage");
+
+    const busListContainer = document.getElementById("busListContainer");
+    const busSearchInput = document.getElementById("busSearchInput");
+    const activeRoutesList = document.getElementById("activeRoutesList");
+    const alertTarget = document.getElementById("alertTarget");
+    const routeOptions = document.getElementById("routeOptions");
+
+    const statTotal = document.getElementById("statTotal");
+    const statMoving = document.getElementById("statMoving");
+    const statStopped = document.getElementById("statStopped");
+    const statDrivers = document.getElementById("statDrivers");
+    const fleetActivityText = document.getElementById("fleetActivityText");
+    const fleetActivityBar = document.getElementById("fleetActivityBar");
+    const latestStatusText = document.getElementById("latestStatusText");
+
+    const newRouteName = document.getElementById("newRouteName");
+    const startRouteBtn = document.getElementById("startRouteBtn");
+    const saveRouteBtn = document.getElementById("saveRouteBtn");
+    const clearRouteBtn = document.getElementById("clearRouteBtn");
+    const routeBuilderInstructions = document.getElementById("routeBuilderInstructions");
+
+    const sendAlertBtn = document.getElementById("sendAlertBtn");
+    const clearAlertBtn = document.getElementById("clearAlertBtn");
+    const alertTitle = document.getElementById("alertTitle");
+    const alertMessage = document.getElementById("alertMessage");
+    const alertSuccess = document.getElementById("alertSuccess");
+
+    let allBusesData = [];
+    let allDriversData = [];
+    let allRoutesData = {};
+    let adminMap = null;
+    let isDrawingRoute = false;
+    let tempRoutePoints = [];
+    let tempRouteLine = null;
+    let tempMarkers = [];
+    const adminBusMarkers = {};
+    const adminRouteLines = {};
+    const adminStopMarkers = {};
+
+    /* -----------------------------
+       Helpers
+    ----------------------------- */
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function safeFirebaseKey(value) {
+      return String(value)
+        .trim()
+        .replace(/[.#$/[\]]/g, "-");
+    }
+
+    function showToast(element, message, type = "success") {
+      element.innerText = message;
+      element.classList.remove("hidden");
+
+      if (type === "error") {
+        element.className = "mt-4 rounded-2xl border border-red-400/20 bg-red-500/10 p-3 text-center text-sm font-bold text-red-300";
+      } else if (type === "warning") {
+        element.className = "mt-4 rounded-2xl border border-orange-400/20 bg-orange-500/10 p-3 text-center text-sm font-bold text-orange-300";
+      } else {
+        element.className = "mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-center text-sm font-bold text-emerald-300";
+      }
+
+      setTimeout(() => element.classList.add("hidden"), 3000);
+    }
+
+    function statusBadge(status) {
+      const base = "inline-flex rounded-full border px-3 py-1 text-xs font-black";
+      if (status === "Moving") return `<span class="${base} border-emerald-400/30 bg-emerald-500/10 text-emerald-300">Moving</span>`;
+      if (status === "Completed") return `<span class="${base} border-slate-400/30 bg-slate-500/10 text-slate-300">Completed</span>`;
+      if (status === "Active") return `<span class="${base} border-emerald-400/30 bg-emerald-500/10 text-emerald-300">Active</span>`;
+      if (status === "Suspended") return `<span class="${base} border-orange-400/30 bg-orange-500/10 text-orange-300">Suspended</span>`;
+      return `<span class="${base} border-red-400/30 bg-red-500/10 text-red-300">${escapeHtml(status || "Stopped")}</span>`;
+    }
+
+    function smallButton(label, type, action, id, extra = "") {
+      return `
+        <button
+          data-type="${escapeHtml(type)}"
+          data-action="${escapeHtml(action)}"
+          data-id="${escapeHtml(id)}"
+          ${extra}
+          class="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-black text-slate-200 transition hover:bg-white/10 active:scale-[0.98]"
+        >
+          ${label}
+        </button>
+      `;
+    }
+
+    function dangerButton(label, type, action, id) {
+      return `
+        <button
+          data-type="${escapeHtml(type)}"
+          data-action="${escapeHtml(action)}"
+          data-id="${escapeHtml(id)}"
+          class="rounded-xl border border-red-400/20 bg-red-500/10 px-3 py-2 text-xs font-black text-red-300 transition hover:bg-red-500/20 active:scale-[0.98]"
+        >
+          ${label}
+        </button>
+      `;
+    }
+
+    function calculateBusHealth(busData) {
+      const location = busData.location || {};
+      const timestamp = location.timestamp || 0;
+      const staleSeconds = timestamp ? Math.floor((Date.now() - timestamp) / 1000) : null;
+
+      if (busData.status !== "Moving") return "Idle";
+      if (!timestamp) return "GPS Pending";
+      if (staleSeconds > 120) return "Signal Weak";
+      if (staleSeconds > 45) return "Signal Lost";
+      return "Live";
+    }
+
+    function updatePageTitle(tab) {
+      const titles = {
+        dashboard: "Dashboard Overview",
+        map: "Map & Route Builder",
+        manage: "Manage Buses",
+        drivers: "Driver Management",
+        routes: "Active Routes",
+        notifications: "System Notifications"
+      };
+
+      pageTitle.innerText = titles[tab] || "Dashboard";
+    }
+
+    /* -----------------------------
+       Auth
+    ----------------------------- */
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      adminEmailDisplay.innerText = "Admin: " + user.email;
+    });
+
+    function logout() {
+      signOut(auth).then(() => {
+        window.location.href = "login.html";
+      });
+    }
+
+    logoutBtn.addEventListener("click", logout);
+    mobileLogoutBtn.addEventListener("click", logout);
+
+    /* -----------------------------
+       Tabs
+    ----------------------------- */
+    function switchTab(activeTab) {
+      tabs.forEach((tab) => {
+        const btn = document.getElementById(`tab-${tab}`);
+        const section = document.getElementById(`section-${tab}`);
+
+        section.classList.toggle("hidden", tab !== activeTab);
+
+        if (tab === activeTab) {
+          btn.className = "nav-btn rounded-2xl bg-cyan-400/15 px-2 py-3 text-center text-[11px] font-black text-cyan-300 transition lg:px-4 lg:text-left lg:text-sm";
+        } else {
+          btn.className = "nav-btn rounded-2xl px-2 py-3 text-center text-[11px] font-black text-slate-400 transition hover:bg-white/10 hover:text-white lg:px-4 lg:text-left lg:text-sm";
+        }
+      });
+
+      updatePageTitle(activeTab);
+
+      if (activeTab === "map") {
+        setTimeout(() => {
+          initializeAdminMap();
+          adminMap.invalidateSize();
+        }, 100);
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    /* -----------------------------
+       Admin Map
+    ----------------------------- */
+    function initializeAdminMap() {
+      if (adminMap) return;
+
+      adminMap = L.map("adminMap", {
+        zoomControl: true
+      }).setView([13.6288, 79.4192], 13);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19
+      }).addTo(adminMap);
+
+      adminMap.on("click", (e) => {
+        if (!isDrawingRoute) return;
+
+        const stopName = prompt("If this is a bus stop, type stop name. Leave blank for normal road point.");
+
+        const point = {
+          lat: e.latlng.lat,
+          lng: e.latlng.lng,
+          name: stopName ? stopName.trim() : ""
+        };
+
+        tempRoutePoints.push(point);
+
+        const marker = L.circleMarker([point.lat, point.lng], {
+          radius: point.name ? 8 : 5,
+          color: point.name ? "#10b981" : "#f59e0b",
+          fillColor: point.name ? "#10b981" : "#f59e0b",
+          fillOpacity: 1
+        }).addTo(adminMap);
+
+        if (point.name) marker.bindPopup(point.name);
+
+        tempMarkers.push(marker);
+
+        if (tempRouteLine) adminMap.removeLayer(tempRouteLine);
+
+        tempRouteLine = L.polyline(tempRoutePoints.map((p) => [p.lat, p.lng]), {
+          color: "#22d3ee",
+          weight: 6,
+          opacity: 0.9,
+          lineCap: "round",
+          lineJoin: "round"
+        }).addTo(adminMap);
+      });
+
+      redrawRoutesOnAdminMap();
+      redrawBusesOnAdminMap();
+    }
+
+    function startRouteBuilder() {
+      const routeName = newRouteName.value.trim();
+
+      if (!routeName) {
+        alert("Enter route name first.");
+        return;
+      }
+
+      isDrawingRoute = true;
+      tempRoutePoints = [];
+
+      startRouteBtn.classList.add("hidden");
+      saveRouteBtn.classList.remove("hidden");
+      clearRouteBtn.classList.remove("hidden");
+      routeBuilderInstructions.classList.remove("hidden");
+
+      if (adminMap) {
+        adminMap.getContainer().style.cursor = "crosshair";
+      }
+    }
+
+    function cancelRouteBuilder() {
+      isDrawingRoute = false;
+      tempRoutePoints = [];
+
+      startRouteBtn.classList.remove("hidden");
+      saveRouteBtn.classList.add("hidden");
+      clearRouteBtn.classList.add("hidden");
+      routeBuilderInstructions.classList.add("hidden");
+
+      if (adminMap) {
+        adminMap.getContainer().style.cursor = "";
+      }
+
+      if (tempRouteLine && adminMap) {
+        adminMap.removeLayer(tempRouteLine);
+      }
+
+      tempMarkers.forEach((marker) => {
+        if (adminMap) adminMap.removeLayer(marker);
+      });
+
+      tempRouteLine = null;
+      tempMarkers = [];
+      newRouteName.value = "";
+    }
+
+    async function saveRoute() {
+      if (tempRoutePoints.length < 2) {
+        alert("Add at least 2 points to save a route.");
+        return;
+      }
+
+      const routeName = safeFirebaseKey(newRouteName.value);
+
+      if (!routeName) {
+        alert("Route name is invalid.");
+        return;
+      }
+
+      await set(ref(database, "zigzex/routes/" + routeName), tempRoutePoints);
+      alert("Route saved successfully.");
+      cancelRouteBuilder();
+    }
+
+    startRouteBtn.addEventListener("click", startRouteBuilder);
+    clearRouteBtn.addEventListener("click", cancelRouteBuilder);
+    saveRouteBtn.addEventListener("click", saveRoute);
+
+    function redrawRoutesOnAdminMap() {
+      if (!adminMap) return;
+
+      Object.values(adminRouteLines).forEach((line) => adminMap.removeLayer(line));
+      Object.values(adminStopMarkers).flat().forEach((marker) => adminMap.removeLayer(marker));
+
+      for (const key in adminRouteLines) delete adminRouteLines[key];
+      for (const key in adminStopMarkers) delete adminStopMarkers[key];
+
+      Object.entries(allRoutesData).forEach(([routeName, points]) => {
+        if (!Array.isArray(points) || points.length < 2) return;
+
+        const latLngs = points.map((p) => [p.lat, p.lng]);
+
+        adminRouteLines[routeName] = L.polyline(latLngs, {
+          color: "#94a3b8",
+          weight: 5,
+          opacity: 0.55,
+          lineCap: "round",
+          lineJoin: "round"
+        }).addTo(adminMap);
+
+        adminStopMarkers[routeName] = [];
+
+        points.forEach((point) => {
+          if (!point.name) return;
+
+          const marker = L.circleMarker([point.lat, point.lng], {
+            radius: 7,
+            color: "#10b981",
+            fillColor: "#10b981",
+            fillOpacity: 1
+          }).bindPopup(`<b>${escapeHtml(point.name)}</b><br>${escapeHtml(routeName)}`).addTo(adminMap);
+
+          adminStopMarkers[routeName].push(marker);
+        });
+      });
+    }
+
+    function redrawBusesOnAdminMap() {
+      if (!adminMap) return;
+
+      allBusesData.forEach((bus) => {
+        const location = bus.location || {};
+        const lat = Number(location.lat);
+        const lng = Number(location.lng);
+
+        if (!lat || !lng) return;
+
+        const latLng = [lat, lng];
+
+        const icon = L.divIcon({
+          html: `<div class="grid h-11 w-11 place-items-center rounded-full border-4 border-white bg-gradient-to-br from-cyan-400 to-blue-600 text-2xl shadow-lg">🚌</div>`,
+          className: "",
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
+        });
+
+        if (adminBusMarkers[bus.id]) {
+          adminBusMarkers[bus.id].setLatLng(latLng);
+        } else {
+          adminBusMarkers[bus.id] = L.marker(latLng, { icon })
+            .bindPopup(`<b>${escapeHtml(bus.id)}</b><br>${escapeHtml(bus.driverName || "")}<br>${escapeHtml(bus.route || "")}`)
+            .addTo(adminMap);
+        }
+      });
+    }
+
+    /* -----------------------------
+       Drivers
+    ----------------------------- */
+    addDriverBtn.addEventListener("click", async () => {
+      const name = document.getElementById("hrDriverName").value.trim();
+      const phone = document.getElementById("hrDriverPhone").value.trim();
+
+      if (!name || !phone) {
+        alert("Enter driver name and phone number.");
+        return;
+      }
+
+      const newDriverRef = push(ref(database, "zigzex/drivers"));
+
+      await set(newDriverRef, {
+        name,
+        phone,
+        status: "Active",
+        createdAt: Date.now()
+      });
+
+      document.getElementById("hrDriverName").value = "";
+      document.getElementById("hrDriverPhone").value = "";
+    });
+
+    onValue(ref(database, "zigzex/drivers"), (snapshot) => {
+      allDriversData = [];
+      driverSelectInput.innerHTML = `<option value="">Select active driver...</option>`;
+
+      if (!snapshot.exists()) {
+        driverListContainer.innerHTML = `<div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm font-bold text-slate-400">No drivers found.</div>`;
+        statDrivers.innerText = "0";
+        return;
+      }
+
+      snapshot.forEach((child) => {
+        const driver = { id: child.key, ...child.val() };
+        allDriversData.push(driver);
+
+        if (driver.status === "Active") {
+          driverSelectInput.innerHTML += `<option value="${escapeHtml(driver.name)}">${escapeHtml(driver.name)}</option>`;
+        }
+      });
+
+      statDrivers.innerText = allDriversData.filter((d) => d.status === "Active").length;
+
+      driverListContainer.innerHTML = allDriversData.map((driver) => `
+        <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-4">
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h4 class="text-lg font-black">${escapeHtml(driver.name)}</h4>
+              <p class="mt-1 text-sm font-bold text-slate-400">${escapeHtml(driver.phone)}</p>
+              <div class="mt-3">${statusBadge(driver.status)}</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${smallButton("⚙️ Toggle", "driver", "toggle", driver.id, `data-status="${escapeHtml(driver.status)}"`)}
+              ${dangerButton("🗑️ Delete", "driver", "delete", driver.id)}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    });
+
+    /* -----------------------------
+       Routes
+    ----------------------------- */
+    onValue(ref(database, "zigzex/routes"), (snapshot) => {
+      allRoutesData = {};
+      routeOptions.innerHTML = "";
+
+      if (!snapshot.exists()) {
+        activeRoutesList.innerHTML = `<div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm font-bold text-slate-400">No routes saved yet.</div>`;
+        return;
+      }
+
+      allRoutesData = snapshot.val();
+
+      const routeNames = Object.keys(allRoutesData);
+
+      routeOptions.innerHTML = routeNames.map((name) => `<option value="${escapeHtml(name)}"></option>`).join("");
+
+      activeRoutesList.innerHTML = routeNames.map((routeName) => {
+        const points = allRoutesData[routeName] || [];
+        const stops = points.filter((p) => p.name).length;
+
+        return `
+          <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-4">
+            <p class="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Route</p>
+            <h4 class="mt-2 text-lg font-black">${escapeHtml(routeName)}</h4>
+            <p class="mt-2 text-sm font-bold text-slate-400">${points.length} points • ${stops} stops</p>
+            <div class="mt-4 flex gap-2">
+              ${dangerButton("🗑️ Delete", "route", "delete", routeName)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      redrawRoutesOnAdminMap();
+    });
+
+    /* -----------------------------
+       Buses
+    ----------------------------- */
+    addBusBtn.addEventListener("click", async () => {
+      const busId = safeFirebaseKey(busIdInput.value);
+      const driverName = driverSelectInput.value;
+      const route = routeInput.value.trim();
+      const pin = busPinInput.value.trim();
+
+      if (!busId || !driverName || !route || !pin) {
+        alert("Fill Bus ID, Driver, Route and PIN.");
+        return;
+      }
+
+      await set(ref(database, "zigzex/buses/" + busId), {
+        driverName,
+        route,
+        pin,
+        status: "Stopped",
+        createdAt: Date.now(),
+        location: {
+          lat: 0,
+          lng: 0,
+          speed: 0,
+          timestamp: Date.now()
+        }
+      });
+
+      busIdInput.value = "";
+      routeInput.value = "";
+      busPinInput.value = "";
+
+      showToast(successMessage, "✅ Bus added successfully.");
+    });
+
+    onValue(ref(database, "zigzex/buses"), (snapshot) => {
+      allBusesData = [];
+      alertTarget.innerHTML = `<option value="ALL">📢 All Buses</option>`;
+
+      if (!snapshot.exists()) {
+        statTotal.innerText = "0";
+        statMoving.innerText = "0";
+        statStopped.innerText = "0";
+        fleetActivityText.innerText = "0%";
+        fleetActivityBar.style.width = "0%";
+        latestStatusText.innerText = "No buses found.";
+        busListContainer.innerHTML = `<div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm font-bold text-slate-400">No buses found.</div>`;
+        return;
+      }
+
+      snapshot.forEach((child) => {
+        const bus = { id: child.key, ...child.val() };
+        allBusesData.push(bus);
+
+        alertTarget.innerHTML += `<option value="${escapeHtml(bus.id)}">🎯 ${escapeHtml(bus.id)} - ${escapeHtml(bus.driverName || "No driver")}</option>`;
+      });
+
+      const total = allBusesData.length;
+      const moving = allBusesData.filter((b) => b.status === "Moving").length;
+      const stopped = allBusesData.filter((b) => b.status !== "Moving" && b.status !== "Completed").length;
+
+      statTotal.innerText = total;
+      statMoving.innerText = moving;
+      statStopped.innerText = stopped;
+
+      const activity = total ? Math.round((moving / total) * 100) : 0;
+      fleetActivityText.innerText = `${activity}%`;
+      fleetActivityBar.style.width = `${activity}%`;
+
+      latestStatusText.innerText = total
+        ? `${moving} moving, ${stopped} stopped, ${allBusesData.filter((b) => b.status === "Completed").length} completed.`
+        : "No buses found.";
+
+      renderBusCards(busSearchInput.value);
+      redrawBusesOnAdminMap();
+    });
+
+    function renderBusCards(searchTerm = "") {
+      const term = searchTerm.toLowerCase().trim();
+
+      const filtered = allBusesData.filter((bus) => {
+        return (
+          bus.id.toLowerCase().includes(term) ||
+          String(bus.driverName || "").toLowerCase().includes(term) ||
+          String(bus.route || "").toLowerCase().includes(term)
+        );
+      });
+
+      if (!filtered.length) {
+        busListContainer.innerHTML = `<div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm font-bold text-slate-400">No matching buses found.</div>`;
+        return;
+      }
+
+      busListContainer.innerHTML = filtered.map((bus) => {
+        const location = bus.location || {};
+        const speedKmh = Math.round((Number(location.speed) || 0) * 3.6);
+        const health = calculateBusHealth(bus);
+
+        return `
+          <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-4">
+            <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+              <div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <h4 class="text-xl font-black">${escapeHtml(bus.id)}</h4>
+                  ${statusBadge(bus.status)}
+                </div>
+
+                <p class="mt-2 text-sm font-bold text-slate-300">👨‍✈️ ${escapeHtml(bus.driverName || "No driver")}</p>
+                <p class="mt-1 text-sm font-bold text-slate-400">🛣️ ${escapeHtml(bus.route || "No route")}</p>
+
+                <div class="mt-3 grid gap-2 text-xs font-black text-slate-400 sm:grid-cols-3">
+                  <div class="rounded-xl bg-white/[0.04] px-3 py-2">Speed: ${speedKmh} km/h</div>
+                  <div class="rounded-xl bg-white/[0.04] px-3 py-2">Health: ${escapeHtml(health)}</div>
+                  <div class="rounded-xl bg-white/[0.04] px-3 py-2">GPS: ${location.lat ? "Available" : "Waiting"}</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                ${smallButton("✏️ Edit", "bus", "edit", bus.id)}
+                ${smallButton("🔄 Reset", "bus", "reset", bus.id)}
+                ${smallButton("🛑 Stop", "bus", "stop", bus.id)}
+                ${dangerButton("🗑️ Delete", "bus", "delete", bus.id)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    busSearchInput.addEventListener("input", (e) => renderBusCards(e.target.value));
+
+    /* -----------------------------
+       Global Actions
+    ----------------------------- */
+    document.addEventListener("click", async (e) => {
+      const button = e.target.closest("button[data-action]");
+      if (!button) return;
+
+      const type = button.dataset.type;
+      const action = button.dataset.action;
+      const id = button.dataset.id;
+
+      if (type === "bus") {
+        const bus = allBusesData.find((item) => item.id === id);
+
+        if (action === "reset") {
+          if (!confirm(`Reset ${id}? Old GPS state will be cleared.`)) return;
+
+          await update(ref(database, "zigzex/buses/" + id), {
+            status: "Stopped",
+            location: {
+              lat: 0,
+              lng: 0,
+              speed: 0,
+              timestamp: Date.now()
+            }
+          });
+        }
+
+        if (action === "stop") {
+          if (!confirm(`Force stop ${id}?`)) return;
+
+          await update(ref(database, "zigzex/buses/" + id), {
+            status: "Stopped",
+            "location/speed": 0,
+            "location/timestamp": Date.now()
+          });
+        }
+
+        if (action === "delete") {
+          if (!confirm(`Delete ${id}?`)) return;
+          await remove(ref(database, "zigzex/buses/" + id));
+        }
+
+        if (action === "edit") {
+          const newDriver = prompt("Update driver name:", bus?.driverName || "");
+          if (newDriver === null) return;
+
+          const newRoute = prompt("Update route name:", bus?.route || "");
+          if (newRoute === null) return;
+
+          await update(ref(database, "zigzex/buses/" + id), {
+            driverName: newDriver.trim(),
+            route: newRoute.trim()
+          });
+        }
+      }
+
+      if (type === "driver") {
+        if (action === "toggle") {
+          const driver = allDriversData.find((item) => item.id === id);
+          const newStatus = driver?.status === "Active" ? "Suspended" : "Active";
+          await update(ref(database, "zigzex/drivers/" + id), { status: newStatus });
+        }
+
+        if (action === "delete") {
+          if (!confirm("Delete this driver?")) return;
+          await remove(ref(database, "zigzex/drivers/" + id));
+        }
+      }
+
+      if (type === "route") {
+        if (action === "delete") {
+          if (!confirm(`Delete route ${id}?`)) return;
+          await remove(ref(database, "zigzex/routes/" + id));
+        }
+      }
+    });
+
+    /* -----------------------------
+       Alerts
+    ----------------------------- */
+    sendAlertBtn.addEventListener("click", async () => {
+      const title = alertTitle.value.trim();
+      const message = alertMessage.value.trim();
+      const target = alertTarget.value || "ALL";
+
+      if (!title || !message) {
+        showToast(alertSuccess, "Enter alert title and message.", "error");
+        return;
+      }
+
+      sendAlertBtn.innerText = "Sending...";
+
+      try {
+        await set(ref(database, "zigzex/system_alert"), {
+          title,
+          message,
+          target,
+          timestamp: Date.now()
+        });
+
+        alertTitle.value = "";
+        alertMessage.value = "";
+
+        showToast(alertSuccess, "✅ Alert sent successfully.");
+      } catch (error) {
+        showToast(alertSuccess, "Firebase error: " + error.message, "error");
+      } finally {
+        sendAlertBtn.innerText = "📢 Send Alert";
+      }
+    });
+
+    clearAlertBtn.addEventListener("click", async () => {
+      if (!confirm("Clear active alert?")) return;
+
+      await remove(ref(database, "zigzex/system_alert"));
+      showToast(alertSuccess, "🔕 Alert cleared.", "warning");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Zigzex Driver Panel</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <!-- Tailwind CSS only -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          boxShadow: {
+            premium: "0 24px 80px rgba(2, 6, 23, 0.55)",
+            glow: "0 0 40px rgba(14, 165, 233, 0.35)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-[100dvh] bg-slate-950 text-white antialiased">
+
+  <!-- Driver Alert Banner -->
+  <div
+    id="driverAlertBanner"
+    class="invisible pointer-events-none fixed left-1/2 top-4 z-[3000] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-8 rounded-3xl border border-orange-300/30 bg-gradient-to-r from-orange-500 to-red-500 p-4 opacity-0 shadow-premium transition-all duration-500"
+  >
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.25em] text-white/80">
+          Admin Alert
+        </p>
+        <h3 id="driverAlertTitle" class="mt-1 text-base font-black">
+          System Alert
+        </h3>
+        <p id="driverAlertMessage" class="mt-1 text-sm leading-relaxed text-white/90">
+          Message goes here
+        </p>
+      </div>
+
+      <button
+        id="closeDriverAlertBtn"
+        type="button"
+        class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/20 text-sm font-black text-white transition hover:bg-black/30 active:scale-95"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <main class="relative grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8">
+
+    <!-- Background Effects -->
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute -left-28 top-10 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl"></div>
+      <div class="absolute -right-28 bottom-10 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(14,165,233,0.12),transparent_45%)]"></div>
+    </div>
+
+    <section class="relative w-full max-w-md rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-premium backdrop-blur-2xl sm:p-7">
+
+      <!-- Header -->
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-3xl bg-cyan-400/10 text-4xl shadow-glow">
+          🚍
+        </div>
+
+        <p class="text-xs font-black uppercase tracking-[0.3em] text-cyan-300">Zigzex Driver</p>
+        <h1 class="mt-2 text-3xl font-black tracking-tight">Live Vehicle Panel</h1>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Connect your assigned bus and receive admin alerts instantly.
+        </p>
+      </div>
+
+      <!-- Connection Status Strip -->
+      <div class="mb-5 grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-3 text-center">
+          <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Network</p>
+          <p id="networkStatus" class="mt-1 text-sm font-black text-emerald-300">Online</p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-3 text-center">
+          <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">GPS</p>
+          <p id="gpsStatus" class="mt-1 text-sm font-black text-orange-300">Not Started</p>
+        </div>
+      </div>
+
+      <!-- Setup Section -->
+      <div id="setupSection">
+        <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+          Bus ID
+        </label>
+        <input
+          type="text"
+          id="busIdInput"
+          placeholder="Example: bus_101"
+          autocomplete="off"
+          class="mb-4 w-full rounded-2xl border border-white/10 bg-slate-900/90 px-4 py-4 text-base font-bold text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/10"
+        />
+
+        <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+          Driver PIN
+        </label>
+        <input
+          type="password"
+          id="driverPinInput"
+          placeholder="Enter secret PIN"
+          class="mb-4 w-full rounded-2xl border border-white/10 bg-slate-900/90 px-4 py-4 text-base font-bold text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/10"
+        />
+
+        <button
+          id="connectBtn"
+          type="button"
+          class="w-full rounded-2xl bg-cyan-400 px-4 py-4 text-base font-black text-slate-950 shadow-glow transition hover:bg-cyan-300 active:scale-[0.98]"
+        >
+          🔐 Secure Connect
+        </button>
+
+        <p id="connectError" class="mt-4 hidden rounded-2xl border border-red-400/20 bg-red-500/10 p-3 text-center text-sm font-bold text-red-300"></p>
+      </div>
+
+      <!-- Tracking Section -->
+      <div id="trackingSection" class="hidden">
+
+        <div class="mb-5 rounded-3xl border border-cyan-400/20 bg-cyan-400/10 p-4 text-center">
+          <p class="text-xs font-black uppercase tracking-[0.25em] text-cyan-300">Assigned Vehicle</p>
+          <h2 id="displayBusId" class="mt-2 text-2xl font-black text-white">Bus ID</h2>
+          <p id="statusText" class="mt-2 text-sm font-black text-red-300">Status: Stopped</p>
+        </div>
+
+        <!-- Live Stats -->
+        <div class="mb-5 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-center">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Speed</p>
+            <p id="speedText" class="mt-1 text-lg font-black text-white">0 km/h</p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-center">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Accuracy</p>
+            <p id="accuracyText" class="mt-1 text-lg font-black text-white">-- m</p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-center">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Updates</p>
+            <p id="updateCountText" class="mt-1 text-lg font-black text-cyan-300">0</p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-center">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Last Sent</p>
+            <p id="lastSentText" class="mt-1 text-lg font-black text-white">--</p>
+          </div>
+        </div>
+
+        <!-- Location Preview -->
+        <div class="mb-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+          <p class="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Current GPS</p>
+          <p id="locationPreview" class="mt-2 break-all text-sm font-bold leading-relaxed text-slate-300">
+            Location not sent yet.
+          </p>
+        </div>
+
+        <!-- Main Buttons -->
+        <div class="space-y-3">
+          <button
+            id="startBtn"
+            type="button"
+            class="w-full rounded-2xl bg-emerald-400 px-4 py-5 text-lg font-black text-slate-950 shadow-glow transition hover:bg-emerald-300 active:scale-[0.98]"
+          >
+            🚀 Start Live Tracking
+          </button>
+
+          <button
+            id="stopBtn"
+            type="button"
+            class="hidden w-full rounded-2xl bg-orange-400 px-4 py-5 text-lg font-black text-slate-950 shadow-glow transition hover:bg-orange-300 active:scale-[0.98]"
+          >
+            ⏸️ Pause Tracking
+          </button>
+
+          <button
+            id="completeBtn"
+            type="button"
+            class="hidden w-full rounded-2xl border border-white/10 bg-slate-800 px-4 py-4 text-base font-black text-slate-200 transition hover:bg-slate-700 active:scale-[0.98]"
+          >
+            🏁 End Trip / Arrived
+          </button>
+
+          <button
+            id="disconnectBtn"
+            type="button"
+            class="w-full rounded-2xl border border-red-400/20 bg-red-500/10 px-4 py-4 text-base font-black text-red-300 transition hover:bg-red-500/20 active:scale-[0.98]"
+          >
+            🚪 Disconnect
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { database } from "./firebase-config.js";
+    import { ref, update, get, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+    const busIdInput = document.getElementById("busIdInput");
+    const driverPinInput = document.getElementById("driverPinInput");
+    const connectBtn = document.getElementById("connectBtn");
+    const connectError = document.getElementById("connectError");
+
+    const setupSection = document.getElementById("setupSection");
+    const trackingSection = document.getElementById("trackingSection");
+
+    const displayBusId = document.getElementById("displayBusId");
+    const statusText = document.getElementById("statusText");
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const completeBtn = document.getElementById("completeBtn");
+    const disconnectBtn = document.getElementById("disconnectBtn");
+
+    const networkStatus = document.getElementById("networkStatus");
+    const gpsStatus = document.getElementById("gpsStatus");
+    const speedText = document.getElementById("speedText");
+    const accuracyText = document.getElementById("accuracyText");
+    const updateCountText = document.getElementById("updateCountText");
+    const lastSentText = document.getElementById("lastSentText");
+    const locationPreview = document.getElementById("locationPreview");
+
+    const driverAlertBanner = document.getElementById("driverAlertBanner");
+    const driverAlertTitle = document.getElementById("driverAlertTitle");
+    const driverAlertMessage = document.getElementById("driverAlertMessage");
+    const closeDriverAlertBtn = document.getElementById("closeDriverAlertBtn");
+
+    let currentBusId = "";
+    let currentBusRef = null;
+    let watchId = null;
+    let updateCount = 0;
+    let lastSentTime = 0;
+    let lastSentPosition = null;
+    let wakeLock = null;
+
+    let alertUnsubscribe = null;
+    let lastDriverAlertTime = 0;
+
+    const savedBusId = localStorage.getItem("zigzex_driver_bus_id");
+    if (savedBusId) {
+      busIdInput.value = savedBusId;
+    }
+
+    function showError(message) {
+      connectError.innerText = message;
+      connectError.classList.remove("hidden");
+    }
+
+    function hideError() {
+      connectError.innerText = "";
+      connectError.classList.add("hidden");
+    }
+
+    function setButtonLoading(button, text) {
+      button.disabled = true;
+      button.innerText = text;
+      button.classList.add("opacity-70", "cursor-not-allowed");
+    }
+
+    function resetButton(button, text) {
+      button.disabled = false;
+      button.innerText = text;
+      button.classList.remove("opacity-70", "cursor-not-allowed");
+    }
+
+    function updateNetworkStatus() {
+      if (navigator.onLine) {
+        networkStatus.innerText = "Online";
+        networkStatus.className = "mt-1 text-sm font-black text-emerald-300";
+      } else {
+        networkStatus.innerText = "Offline";
+        networkStatus.className = "mt-1 text-sm font-black text-red-300";
+      }
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function calculateDistanceMeters(pos1, pos2) {
+      if (!pos1 || !pos2) return Infinity;
+
+      const earthRadius = 6371000;
+      const lat1 = pos1.lat * Math.PI / 180;
+      const lat2 = pos2.lat * Math.PI / 180;
+      const deltaLat = (pos2.lat - pos1.lat) * Math.PI / 180;
+      const deltaLng = (pos2.lng - pos1.lng) * Math.PI / 180;
+
+      const a =
+        Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
+        Math.cos(lat1) * Math.cos(lat2) *
+        Math.sin(deltaLng / 2) * Math.sin(deltaLng / 2);
+
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+      return earthRadius * c;
+    }
+
+    function shouldSendLocation(position) {
+      const now = Date.now();
+
+      const currentPosition = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude
+      };
+
+      const movedMeters = calculateDistanceMeters(lastSentPosition, currentPosition);
+      const timePassed = now - lastSentTime;
+
+      return movedMeters >= 8 || timePassed >= 8000;
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch {
+        wakeLock = null;
+      }
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch {
+        wakeLock = null;
+      }
+    }
+
+    function showDriverAlert(title, message) {
+      driverAlertTitle.innerText = title || "System Alert";
+      driverAlertMessage.innerText = message || "New update from admin.";
+
+      driverAlertBanner.classList.remove(
+        "invisible",
+        "pointer-events-none",
+        "-translate-y-8",
+        "opacity-0"
+      );
+
+      driverAlertBanner.classList.add(
+        "visible",
+        "pointer-events-auto",
+        "translate-y-0",
+        "opacity-100"
+      );
+    }
+
+    function hideDriverAlert() {
+      driverAlertBanner.classList.add(
+        "invisible",
+        "pointer-events-none",
+        "-translate-y-8",
+        "opacity-0"
+      );
+
+      driverAlertBanner.classList.remove(
+        "visible",
+        "pointer-events-auto",
+        "translate-y-0",
+        "opacity-100"
+      );
+    }
+
+    function handleDriverAlert(snapshot) {
+      if (!snapshot.exists()) {
+        hideDriverAlert();
+        return;
+      }
+
+      const alertData = snapshot.val();
+
+      const target = alertData.target || "ALL";
+      const timestamp = alertData.timestamp || 0;
+
+      if (!currentBusId) return;
+
+      const isForThisDriver =
+        target === "ALL" ||
+        target === currentBusId;
+
+      if (!isForThisDriver) return;
+
+      if (timestamp <= lastDriverAlertTime) return;
+
+      lastDriverAlertTime = timestamp;
+
+      showDriverAlert(alertData.title, alertData.message);
+    }
+
+    function startDriverAlertListener() {
+      if (alertUnsubscribe) {
+        alertUnsubscribe();
+      }
+
+      alertUnsubscribe = onValue(
+        ref(database, "zigzex/system_alert"),
+        handleDriverAlert
+      );
+    }
+
+    function stopDriverAlertListener() {
+      if (alertUnsubscribe) {
+        alertUnsubscribe();
+        alertUnsubscribe = null;
+      }
+
+      hideDriverAlert();
+    }
+
+    closeDriverAlertBtn.addEventListener("click", hideDriverAlert);
+
+    function setStoppedUI(message = "Status: 🔴 Stopped") {
+      startBtn.classList.remove("hidden");
+      stopBtn.classList.add("hidden");
+      completeBtn.classList.add("hidden");
+
+      statusText.innerText = message;
+      statusText.className = "mt-2 text-sm font-black text-red-300";
+
+      gpsStatus.innerText = "Stopped";
+      gpsStatus.className = "mt-1 text-sm font-black text-red-300";
+    }
+
+    function setMovingUI() {
+      startBtn.classList.add("hidden");
+      stopBtn.classList.remove("hidden");
+      completeBtn.classList.remove("hidden");
+
+      statusText.innerText = "Status: 🟢 Moving Live";
+      statusText.className = "mt-2 text-sm font-black text-emerald-300";
+
+      gpsStatus.innerText = "Live";
+      gpsStatus.className = "mt-1 text-sm font-black text-emerald-300";
+    }
+
+    function stopWatchingLocation() {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+    }
+
+    function resetTrackingStats() {
+      updateCount = 0;
+      lastSentTime = 0;
+      lastSentPosition = null;
+
+      speedText.innerText = "0 km/h";
+      accuracyText.innerText = "-- m";
+      updateCountText.innerText = "0";
+      lastSentText.innerText = "--";
+      locationPreview.innerText = "Location not sent yet.";
+    }
+
+    async function sendLocation(position) {
+      if (!currentBusRef) return;
+      if (!shouldSendLocation(position)) return;
+
+      const speedKmh = Math.round((position.coords.speed || 0) * 3.6);
+      const accuracyMeters = Math.round(position.coords.accuracy || 0);
+
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      await update(currentBusRef, {
+        status: "Moving",
+        "location/lat": lat,
+        "location/lng": lng,
+        "location/speed": position.coords.speed || 0,
+        "location/accuracy": position.coords.accuracy || 0,
+        "location/heading": position.coords.heading || 0,
+        "location/timestamp": Date.now()
+      });
+
+      updateCount++;
+      updateCountText.innerText = updateCount;
+      speedText.innerText = `${speedKmh} km/h`;
+      accuracyText.innerText = `${accuracyMeters} m`;
+      lastSentText.innerText = formatTimeNow();
+
+      locationPreview.innerText = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+
+      lastSentTime = Date.now();
+      lastSentPosition = { lat, lng };
+    }
+
+    connectBtn.addEventListener("click", async () => {
+      hideError();
+
+      currentBusId = busIdInput.value.trim();
+      const enteredPin = driverPinInput.value.trim();
+
+      if (!currentBusId || !enteredPin) {
+        showError("Please enter both Bus ID and PIN.");
+        return;
+      }
+
+      setButtonLoading(connectBtn, "Verifying...");
+
+      try {
+        const busRef = ref(database, "zigzex/buses/" + currentBusId);
+        const snapshot = await get(busRef);
+
+        if (!snapshot.exists()) {
+          showError("Bus ID does not exist.");
+          resetButton(connectBtn, "🔐 Secure Connect");
+          return;
+        }
+
+        const busData = snapshot.val();
+
+        if (busData.pin !== enteredPin) {
+          showError("Incorrect PIN. Access denied.");
+          resetButton(connectBtn, "🔐 Secure Connect");
+          return;
+        }
+
+        currentBusRef = busRef;
+        localStorage.setItem("zigzex_driver_bus_id", currentBusId);
+
+        startDriverAlertListener();
+
+        setupSection.classList.add("hidden");
+        trackingSection.classList.remove("hidden");
+
+        displayBusId.innerText = currentBusId;
+        setStoppedUI("Status: 🔴 Ready for Trip");
+
+        onValue(ref(database, "zigzex/buses/" + currentBusId + "/status"), (statusSnapshot) => {
+          const status = statusSnapshot.val();
+
+          if (status === "Stopped") {
+            stopWatchingLocation();
+            releaseWakeLock();
+            setStoppedUI("Status: 🔴 Stopped by Admin / Ready");
+          }
+
+          if (status === "Completed") {
+            stopWatchingLocation();
+            releaseWakeLock();
+
+            startBtn.classList.add("hidden");
+            stopBtn.classList.add("hidden");
+            completeBtn.classList.add("hidden");
+
+            statusText.innerText = "Status: 🏁 Trip Completed";
+            statusText.className = "mt-2 text-sm font-black text-slate-300";
+
+            gpsStatus.innerText = "Closed";
+            gpsStatus.className = "mt-1 text-sm font-black text-slate-300";
+          }
+        });
+
+      } catch (error) {
+        showError("Database error: " + error.message);
+        resetButton(connectBtn, "🔐 Secure Connect");
+      }
+    });
+
+    startBtn.addEventListener("click", async () => {
+      if (!navigator.geolocation) {
+        alert("Your device does not support GPS tracking.");
+        return;
+      }
+
+      if (!currentBusRef) {
+        alert("Please connect your bus first.");
+        return;
+      }
+
+      resetTrackingStats();
+      setMovingUI();
+      await requestWakeLock();
+
+      await update(currentBusRef, {
+        status: "Moving",
+        "location/timestamp": Date.now()
+      });
+
+      watchId = navigator.geolocation.watchPosition(
+        async (position) => {
+          try {
+            gpsStatus.innerText = "Live";
+            gpsStatus.className = "mt-1 text-sm font-black text-emerald-300";
+            await sendLocation(position);
+          } catch (error) {
+            gpsStatus.innerText = "Send Error";
+            gpsStatus.className = "mt-1 text-sm font-black text-red-300";
+            console.error(error);
+          }
+        },
+        (error) => {
+          gpsStatus.innerText = "GPS Error";
+          gpsStatus.className = "mt-1 text-sm font-black text-red-300";
+
+          if (error.code === 1) {
+            alert("Location permission denied. Please allow location access.");
+          } else if (error.code === 2) {
+            alert("Location unavailable. Please check GPS.");
+          } else if (error.code === 3) {
+            alert("GPS timeout. Try again in open area.");
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 3000,
+          timeout: 15000
+        }
+      );
+    });
+
+    stopBtn.addEventListener("click", async () => {
+      stopWatchingLocation();
+      await releaseWakeLock();
+
+      setStoppedUI("Status: 🔴 Paused");
+      speedText.innerText = "0 km/h";
+
+      if (currentBusRef) {
+        await update(currentBusRef, {
+          status: "Stopped",
+          "location/speed": 0,
+          "location/timestamp": Date.now()
+        });
+      }
+    });
+
+    completeBtn.addEventListener("click", async () => {
+      const confirmEnd = confirm("Are you sure you want to end this trip?");
+      if (!confirmEnd) return;
+
+      stopWatchingLocation();
+      await releaseWakeLock();
+
+      startBtn.classList.add("hidden");
+      stopBtn.classList.add("hidden");
+      completeBtn.classList.add("hidden");
+
+      statusText.innerText = "Status: 🏁 Trip Completed";
+      statusText.className = "mt-2 text-sm font-black text-slate-300";
+
+      gpsStatus.innerText = "Completed";
+      gpsStatus.className = "mt-1 text-sm font-black text-slate-300";
+      speedText.innerText = "0 km/h";
+
+      if (currentBusRef) {
+        await update(currentBusRef, {
+          status: "Completed",
+          "location/speed": 0,
+          "location/timestamp": Date.now()
+        });
+      }
+    });
+
+    disconnectBtn.addEventListener("click", async () => {
+      const confirmDisconnect = confirm("Disconnect this driver panel?");
+      if (!confirmDisconnect) return;
+
+      stopWatchingLocation();
+      await releaseWakeLock();
+      stopDriverAlertListener();
+
+      currentBusId = "";
+      currentBusRef = null;
+      driverPinInput.value = "";
+
+      trackingSection.classList.add("hidden");
+      setupSection.classList.remove("hidden");
+
+      resetTrackingStats();
+      resetButton(connectBtn, "🔐 Secure Connect");
+    });
+
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible" && watchId !== null) {
+        await requestWakeLock();
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js");
+      });
+    }
+  </script>
+</body>
+</html>

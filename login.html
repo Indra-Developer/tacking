@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Zigzex Admin Login</title>
+
+  <meta name="theme-color" content="#020617" />
+
+  <!-- Tailwind CSS only -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          boxShadow: {
+            premium: "0 24px 80px rgba(2, 6, 23, 0.55)",
+            glow: "0 0 40px rgba(14, 165, 233, 0.35)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-[100dvh] bg-slate-950 text-white antialiased">
+
+  <main class="relative grid min-h-[100dvh] place-items-center overflow-hidden px-4 py-8">
+
+    <!-- Premium Background -->
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute -left-24 top-10 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl"></div>
+      <div class="absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(14,165,233,0.14),transparent_45%)]"></div>
+    </div>
+
+    <!-- Login Card -->
+    <section class="relative w-full max-w-md rounded-[2rem] border border-white/10 bg-white/[0.06] p-6 shadow-premium backdrop-blur-2xl sm:p-8">
+
+      <!-- Logo -->
+      <div class="mb-8 text-center">
+        <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-3xl bg-cyan-400/10 text-4xl shadow-glow">
+          🚌
+        </div>
+
+        <p class="text-xs font-black uppercase tracking-[0.3em] text-cyan-300">Zigzex Admin</p>
+        <h1 class="mt-2 text-3xl font-black tracking-tight">Welcome Back</h1>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Sign in to control buses, routes, drivers and live tracking.
+        </p>
+      </div>
+
+      <!-- Login Form -->
+      <div>
+        <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+          Email Address
+        </label>
+
+        <input
+          type="email"
+          id="emailInput"
+          placeholder="Enter admin email"
+          autocomplete="email"
+          required
+          class="mb-4 w-full rounded-2xl border border-white/10 bg-slate-900/90 px-4 py-4 text-base font-bold text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/10"
+        />
+
+        <label class="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+          Password
+        </label>
+
+        <input
+          type="password"
+          id="passwordInput"
+          placeholder="Enter password"
+          autocomplete="current-password"
+          required
+          class="mb-4 w-full rounded-2xl border border-white/10 bg-slate-900/90 px-4 py-4 text-base font-bold text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-400/10"
+        />
+
+        <div
+          id="errorMessage"
+          class="mb-4 hidden rounded-2xl border border-red-400/20 bg-red-500/10 p-3 text-center text-sm font-bold text-red-300"
+        ></div>
+
+        <button
+          id="loginBtn"
+          type="button"
+          class="w-full rounded-2xl bg-cyan-400 px-4 py-4 text-base font-black text-slate-950 shadow-glow transition hover:bg-cyan-300 active:scale-[0.98]"
+        >
+          Sign In
+        </button>
+
+        <button
+          id="forgotBtn"
+          type="button"
+          class="mt-5 w-full text-center text-sm font-bold text-cyan-300 transition hover:text-cyan-200"
+        >
+          Forgot Password?
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <div class="mt-8 rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-center">
+        <p class="text-xs font-bold leading-relaxed text-slate-400">
+          Secure access for Zigzex tracking administrators only.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="auth.js"></script>
+</body>
+</html>
